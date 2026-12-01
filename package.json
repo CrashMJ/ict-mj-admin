@@ -5,12 +5,14 @@
     "ng": "ng",
     "prestart": "node -e \"const m=parseInt(process.versions.node,10); if(m<14||m>16){console.error('This Angular 10 app needs Node 14–16. In this folder run: nvm use'); process.exit(1)}\"",
     "start": "ng serve",
+    "prebuild": "node -e \"const m=parseInt(process.versions.node,10); if(m<14||m>16){console.error('This Angular 10 app needs Node 14–16. In this folder run: nvm use'); process.exit(1)}\"",
     "build": "ng build --prod --build-optimizer",
     "test": "set NODE_OPTIONS=--openssl-legacy-provider && ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
     "rtl": "webpack --config webpack-rtl.config.js",
-    "deploy": "ng build --prod --build-optimizer & firebase deploy --only hosting"
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy": "bash -lc 'export NVM_DIR=\"${NVM_DIR:-$HOME/.nvm}\"; . \"$NVM_DIR/nvm.sh\"; nvm use 16; npm run build; nvm use 24; firebase deploy --only hosting'"
   },
   "private": true,
   "engines": {

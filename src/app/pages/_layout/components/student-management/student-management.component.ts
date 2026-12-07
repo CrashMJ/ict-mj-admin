@@ -86,7 +86,13 @@ export class StudentManagementComponent implements OnInit {
       return;
     }
     this.downloading = true;
-    this.studentService.getAllStudent(this.searchArray, 0, 0).subscribe(
+    // Use total (or a large fallback). limit:0 becomes LIMIT 0,0 on the
+    // current API and returns no rows; skip must stay 0 for offset 0.
+    const exportLimit = Math.max(
+      Number(this.pagination_data.total) || 0,
+      100000
+    );
+    this.studentService.getAllStudent(this.searchArray, exportLimit, 0).subscribe(
       (list: any) => {
         const rows = (list && list.data && list.data.results) || [];
         if (!rows.length) {

@@ -17,6 +17,8 @@ import { Debounce } from 'lodash-decorators';
 export class StudentManagementComponent implements OnInit {
   studentObj: any;
   p: number = 1;
+  downloading = false;
+  alYears = [2025, 2026, 2027, 2028, 2029, 2030];
 
   displayedColumns: string[] = [
     "id",
@@ -59,7 +61,7 @@ export class StudentManagementComponent implements OnInit {
   }
 
   clearFilter() {
-    this.searchArray = [];
+    this.searchArray = {};
     this.getData(this.pagination_data.limit, 0);
   }
 
@@ -77,6 +79,84 @@ export class StudentManagementComponent implements OnInit {
         console.log(error); // The error is here
       }
     );
+  }
+
+  downloadCsv() {
+    if (this.downloading) {
+      return;
+    }
+    this.downloading = true;
+    this.studentService.getAllStudent(this.searchArray, 0, 0).subscribe(
+      (list: any) => {
+        const rows = (list && list.data && list.data.results) || [];
+        if (!rows.length) {
+          this.toastr.warning("No students found for the selected filters.", "Download");
+          this.downloading = false;
+          this.cdr.markForCheck();
+          return;
+        }
+
+        const headers = [
+          "id",
+          "fname",
+          "lname",
+          "nic",
+          "phone",
+          "email",
+          "class_grade",
+          "class_type",
+          "school",
+          "district",
+          "status",
+          "registered_date",
+        ];
+        const csvLines = [headers.join(",")];
+        rows.forEach((row: any) => {
+          const line = headers
+            .map((key) => this.escapeCsvValue(row[key]))
+            .join(",");
+          csvLines.push(line);
+        });
+
+        const blob = new Blob([csvLines.join("\n")], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const yearSuffix = this.searchArray.al_year
+          ? `_al_${this.searchArray.al_year}`
+          : "";
+        link.href = url;
+        link.download = `students${yearSuffix}_${new Date()
+          .toISOString()
+          .slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
+        this.toastr.success(`${rows.length} students downloaded.`, "Download");
+        this.downloading = false;
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        console.log(error);
+        this.toastr.error("Failed to download student list.", "Error!");
+        this.downloading = false;
+        this.cdr.markForCheck();
+      }
+    );
+  }
+
+  private escapeCsvValue(value: any): string {
+    if (value === null || value === undefined) {
+      return "";
+    }
+    const str = String(value);
+    if (/[",\n]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
   }
 
   addNewStudent() {

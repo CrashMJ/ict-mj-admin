@@ -101,10 +101,34 @@
             <option value="BLOCKED">BLOCKED</option>
           </select>
         </div>
+        <div class="col-lg-3">
+          <label class="col-form-label">A/L Year </label>
+          <select
+            class="form-control form-control-lg form-control-solid"
+            name="al_year"
+            #alYearSearch
+            (change)="search('al_year', alYearSearch.value)"
+          >
+            <option value=""></option>
+            <option *ngFor="let year of alYears" [value]="year">
+              {{ year }} A/L
+            </option>
+          </select>
+        </div>
         <!-- <div class="col-lg-1">
                     <label class="col-form-label"></label>
                     <a type="button" class="btn form-control form-control-lg btn-primary button-bottom" (click)="addNewAdmin()">Filter</a>
                  </div> -->
+        <div class="col-lg-2 ml-1">
+          <label class="col-form-label"></label>
+          <a
+            type="button"
+            class="btn form-control form-control-lg btn-primary button-bottom"
+            [class.disabled]="downloading"
+            (click)="downloadCsv()"
+            >{{ downloading ? "Downloading..." : "Download CSV" }}</a
+          >
+        </div>
         <div class="col-lg-1 ml-1">
           <label class="col-form-label"></label>
           <a
@@ -117,6 +141,7 @@
               phoneSearch.value = '';
               emailSearch.value = '';
               statusSearch.value = '';
+              alYearSearch.value = '';
               clearFilter()
             "
             >Clear</a

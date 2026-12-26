@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "installCommand": "npm ci",
+  "buildCommand": "NODE_OPTIONS=--openssl-legacy-provider npx ng build --prod --build-optimizer",
+  "outputDirectory": "dist/admin-panel",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

@@ -1,205 +1,133 @@
-<!--begin::Card-->
 <div class="card card-custom gutter-b">
-    <!--begin::Header-->
-    <div class="card-header card-header-tabs-line">
-        <ul class="nav nav-dark nav-bold nav-tabs nav-tabs-line" role="tablist">
-            <li class="nav-item">
-                <a (click)="setActiveTab(1)" class="nav-link cursor-pointer" [ngClass]="getActiveTabCSSClass(1)" role="tab">
-                    Coupon Info
-                </a>
-            </li>
-            <li class="nav-item">
-                <a (click)="setActiveTab(2)" class="nav-link cursor-pointer" [ngClass]="getActiveTabCSSClass(2)" role="tab">
-                   Student Info
-                </a>
-            </li>
-            <li class="nav-item">
-                <a (click)="setActiveTab(3)" class="nav-link cursor-pointer" [ngClass]="getActiveTabCSSClass(3)" role="tab">
-                   Purchase Info
-                </a>
-            </li>
-            <li class="nav-item">
-                <a (click)="setActiveTab(4)" class="nav-link cursor-pointer" [ngClass]="getActiveTabCSSClass(4)" role="tab">
-                   Enrollments
-                </a>
-            </li>
-        </ul>
+  <div class="card-header">
+    <div class="card-title">
+      <h3 class="card-label">{{ id ? "Coupon " + (coupon?.code || "") : "New Coupon" }}</h3>
+    </div>
+    <div class="card-toolbar">
+      <a class="btn btn-light" routerLink="/coupon">Back to list</a>
+    </div>
+  </div>
+
+  <form class="card-body" [formGroup]="formGroup" (ngSubmit)="save()">
+    <div class="form-row">
+      <div class="form-group col-md-4" *ngIf="!id">
+        <label for="code">Code</label>
+        <input id="code" class="form-control text-uppercase" formControlName="code" placeholder="AL2027" maxlength="30" autocomplete="off" [class.is-invalid]="isInvalid('code')" />
+        <div class="invalid-feedback">3 to 30 letters, numbers, - or _</div>
+        <small class="form-text text-muted">Students type this. It cannot be changed later.</small>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="description">Note for admins</label>
+        <input id="description" class="form-control" formControlName="description" maxlength="255" />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="status">Status</label>
+        <select id="status" class="form-control" formControlName="status">
+          <option value="active">Active</option>
+          <option value="disabled">Off</option>
+        </select>
+      </div>
     </div>
 
+    <div class="form-row">
+      <div class="form-group col-md-3">
+        <label for="discount_type">Discount type</label>
+        <select id="discount_type" class="form-control" formControlName="discount_type">
+          <option value="percent">Percentage (%)</option>
+          <option value="fixed">Fixed amount (Rs.)</option>
+        </select>
+      </div>
+      <div class="form-group col-md-3">
+        <label for="discount_value">Discount {{ formGroup.value.discount_type == "percent" ? "(%)" : "(Rs.)" }}</label>
+        <input id="discount_value" class="form-control" type="number" min="1" step="1" [attr.max]="formGroup.value.discount_type == 'percent' ? 100 : null" formControlName="discount_value" [class.is-invalid]="isInvalid('discount_value')" />
+        <div class="invalid-feedback">Enter a whole number</div>
+      </div>
+      <div class="form-group col-md-3">
+        <label for="starts_on">First day (optional)</label>
+        <input id="starts_on" class="form-control" type="date" formControlName="starts_on" />
+      </div>
+      <div class="form-group col-md-3">
+        <label for="ends_on">Last day (optional)</label>
+        <input id="ends_on" class="form-control" type="date" formControlName="ends_on" />
+      </div>
+    </div>
 
-    <div class="card-body">
-        <div class="tab-content pt-3">
-            <!-- begin::Header -->
-            <div class="tab-pane" [ngClass]="getActiveTabCSSClass(1)">
-                <div class="col-lg-12 mt-4 row mb-4" *ngIf="couponResponse">
-                    <h5 class="col-lg-12">Coupon Details</h5>
-                    <div class="col-lg-6 mt-4 row">
-                        <div class="col-lg-6">
-                            <b>Code</b><br/>
-                            Usage Total<br/>
-                            Usage Left<br/>
-                            Created<br/>
-                            Updated<br/>
-                        </div>
-                        <div class="col-lg-6">
-                            <b>{{couponResponse.code}}</b><br/>
-                            {{couponResponse.usage_count}}<br/>
-                            {{couponResponse.usage_left}}<br/>
-                            {{couponResponse.created_at}}<br/>
-                            {{couponResponse.updated_at}}<br/>
-                        </div>
-                    </div>
-                </div>
-                <hr>
-                <h5 class="col-lg-12">Coupon Update</h5>
-                <div class="col-lg-12" [formGroup]="formGroup">
-                    <div class="form-group row">
-                        <label class="col-xl-2 col-form-label">Type</label>
-                        <div class=" col-xl-4">
-                            <select formControlName="type" class="form-control"
-                                [class.is-invalid]="isControlInvalid('type')"
-                                [class.is-valid]="isControlValid('type')">
-                                <option value="NON_COUNTABLE">NON COUNTABLE</option>
-                                <option value="COUNTABLE">COUNTABLE</option>
-                            </select>
-                        </div>
-                        <label class="col-xl-2  col-form-label">Usage Count</label>
-                        <div class="col-xl-4">
-                            <input class="form-control form-control-lg form-control-solid" type="text" formControlName="usage_count" [class.is-invalid]="isControlInvalid('usage_count')"
-                                [class.is-valid]="isControlValid('usage_count')" />
-                        </div>
-                    </div>
-                    <div class="form-group row">
-                       
-                        <label class="col-xl-2 col-form-label">Status</label>
-                        <div class="col-xl-4">
-                            <select class="form-control form-control-lg form-control-solid" name="status" formControlName="status" [class.is-invalid]="isControlInvalid('status')"
-                                [class.is-valid]="isControlValid('status')">
-                                <option value="ACTIVE">ACTIVE</option>
-                                <option value="DISABLED">DISABLED</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <ng-container>
-                        <button type="submit" class="btn btn-primary btn-elevate" (click)="save()" [disabled]="formGroup.invalid || submitting"><span *ngIf="submitting">Processing...</span><span *ngIf="!submitting">Update</span> </button>
-                    </ng-container>
-                </div>
-            </div>
-            <div class="tab-pane" [ngClass]="getActiveTabCSSClass(2)">
-                <div class="col-lg-12 row mb-4" *ngIf="couponResponse">
-                    <div class="col-lg-6 row">
-                        <div class="col-lg-6">
-                            ID<br/>
-                            Name<br/>
-                            Phone<br/>
-                            Email<br/>
-                            NIC<br/>
-                        </div>
-                        <div class="col-lg-6">
-                            {{couponResponse.student.id}}<br/>
-                            {{couponResponse.student.name}}<br/>
-                            {{couponResponse.student.phone}}<br/>
-                            {{couponResponse.student.email}}<br/>
-                            {{couponResponse.student.nic}}<br/>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="tab-pane" [ngClass]="getActiveTabCSSClass(3)">
-                <div class="col-lg-12 row mb-4" *ngIf="couponResponse">
-                    <div class="col-lg-6 row">
-                        <div class="col-lg-6">
-                            ID<br/>
-                            <b>Code</b><br/>
-                            <b>Status</b><br/>
-                            Amount<br/>
-                            Promo Code<br/>
-                            Date<br/>
-                            Bank<br/>
-                            Branch<br/>
-                            Created<br/>
-                            Updated<br/>
-                        </div>
-                        <div class="col-lg-6">
-                            {{couponResponse.vod_purchase.id}}<br/>
-                            <b>{{couponResponse.vod_purchase.payment_method}}</b><br/>
-                            <b>{{couponResponse.vod_purchase.status}}</b><br/>
-                            {{couponResponse.vod_purchase.amount}}<br/>
-                            {{couponResponse.vod_purchase.promocode_used}}<br/>
-                            {{couponResponse.vod_purchase.payment_date}}<br/>
-                            {{couponResponse.vod_purchase.bank}}<br/>
-                            {{couponResponse.vod_purchase.branch}}<br/>
-                            {{couponResponse.vod_purchase.created_at}}<br/>
-                            {{couponResponse.vod_purchase.updated_at}}<br/>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="tab-pane" [ngClass]="getActiveTabCSSClass(4)">
-                <mat-table #table2 [dataSource]="dataSource" *ngIf="couponResponse">
-				
-                    <ng-container matColumnDef="id">
-                        <mat-header-cell *matHeaderCellDef>ID </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.id }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="type">
-                        <mat-header-cell *matHeaderCellDef>Type </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.type }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="status">
-                        <mat-header-cell *matHeaderCellDef>Status </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.status }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="created_at">
-                        <mat-header-cell *matHeaderCellDef>Enrolled Date </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.created_at }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="video_id">
-                        <mat-header-cell *matHeaderCellDef>Video ID </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.video.id }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="video_code">
-                        <mat-header-cell *matHeaderCellDef>Video Code </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.video.video_code }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="title">
-                        <mat-header-cell *matHeaderCellDef>Video Title</mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.video.title }}
-                        </mat-cell>
-                    </ng-container>
-                    <ng-container matColumnDef="price">
-                        <mat-header-cell *matHeaderCellDef>Video Price</mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.video.price }}
-                        </mat-cell>
-                    </ng-container>
-                    <mat-header-row
-                        *matHeaderRowDef="displayedColumns"
-                    ></mat-header-row>
-                    <mat-row
-                        *matRowDef="let row; columns: displayedColumns"
-                    ></mat-row>
-                </mat-table>
-            </div>
+    <div class="form-row">
+      <div class="form-group col-md-3">
+        <label for="total_limit">Total uses</label>
+        <input id="total_limit" class="form-control" type="number" min="1" step="1" placeholder="No limit" formControlName="total_limit" [class.is-invalid]="isInvalid('total_limit')" />
+      </div>
+      <div class="form-group col-md-3">
+        <label for="per_student_limit">Uses per student</label>
+        <input id="per_student_limit" class="form-control" type="number" min="1" step="1" formControlName="per_student_limit" [class.is-invalid]="isInvalid('per_student_limit')" />
+      </div>
+      <div class="form-group col-md-3">
+        <label for="student_phone">Only for this student (phone)</label>
+        <input id="student_phone" class="form-control" formControlName="student_phone" placeholder="Everyone" autocomplete="off" />
+        <small class="form-text text-muted" *ngIf="coupon?.student">{{ coupon.student.fname }} {{ coupon.student.lname }}</small>
+      </div>
+      <div class="form-group col-md-3">
+        <label for="scope">Applies to</label>
+        <select id="scope" class="form-control" formControlName="scope">
+          <option value="all">All lessons and classes</option>
+          <option value="lessons">All lessons</option>
+          <option value="classes">All classes</option>
+          <option value="selected">Chosen lessons and classes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row" *ngIf="formGroup.value.scope == 'selected'">
+      <div class="form-group col-md-6" *ngFor="let choice of choices">
+        <label [for]="choice.key">{{ choice.label }} ({{ formGroup.value[choice.key].length }} chosen)</label>
+        <input [id]="choice.key" class="form-control mb-2" placeholder="Search" autocomplete="off" [(ngModel)]="choice.filter" [ngModelOptions]="{ standalone: true }" />
+        <div class="border rounded p-3 choices">
+          <label class="d-block mb-2" *ngFor="let item of matching(choice)">
+            <input type="checkbox" [checked]="isChosen(choice.key, item.id)" (change)="toggle(choice.key, item.id)" />
+            {{ item.name }} <span class="text-muted">#{{ item.id }}</span>
+          </label>
+          <span class="text-muted" *ngIf="!choice.failed && !matching(choice).length">Nothing found</span>
+          <span class="text-danger" *ngIf="choice.failed">Could not load this list. Please reload the page.</span>
         </div>
+      </div>
     </div>
 
-    <!--end::Header-->
-    <!--begin::Form-->
+    <button type="submit" class="btn btn-primary" [disabled]="formGroup.invalid || submitting || (id && !coupon)">
+      {{ submitting ? "Saving..." : id ? "Save changes" : "Create coupon" }}
+    </button>
+  </form>
 </div>
-<!--end::Card-->
+
+<div class="card card-custom gutter-b" *ngIf="coupon">
+  <div class="card-header">
+    <div class="card-title">
+      <h3 class="card-label">
+        Used {{ coupon.used }} {{ coupon.used == 1 ? "time" : "times" }}, Rs. {{ coupon.total_discount | number }} given away
+      </h3>
+    </div>
+  </div>
+  <div class="card-body">
+    <p class="text-muted">Cancelled, failed and rejected orders are listed but not counted. The newest 500 are shown.</p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Student</th><th>Bought</th><th>Price</th><th>Discount</th><th>To pay</th><th>Order</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let use of coupon.uses">
+            <td>{{ use.created_at | date: "medium" }}</td>
+            <td>{{ use.fname }} {{ use.lname }}<br /><span class="text-muted">{{ use.phone }}</span></td>
+            <td>{{ use.item_name }}</td>
+            <td>{{ use.price | number }}</td>
+            <td>{{ use.discount | number }}</td>
+            <td>{{ use.total | number }}</td>
+            <td>{{ use.order_kind }} #{{ use.order_id }}: {{ use.order_status }}</td>
+          </tr>
+          <tr *ngIf="!coupon.uses.length"><td colspan="7" class="text-muted">Not used yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

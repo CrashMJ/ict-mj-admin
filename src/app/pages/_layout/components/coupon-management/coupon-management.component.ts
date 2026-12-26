@@ -3,11 +3,9 @@ import { CouponService } from './services/coupon.service';
 import { DeleteModelComponent } from '../shared/delete-model/delete-model.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
-import { CouponModalComponent } from './coupon-modal/coupon-modal.component';
 import { environment } from 'src/environments/environment';
 import { MatPaginator } from '@angular/material/paginator';
 import { ToastrService } from 'ngx-toastr';
-import { BannerService } from '../banner-management/services/banner.service';
 
 @Component({
   selector: 'app-coupon-management',
@@ -17,12 +15,13 @@ import { BannerService } from '../banner-management/services/banner.service';
 export class CouponManagementComponent implements OnInit {
 
   couponObj:any;
+  scopes = { all: 'Lessons and classes', lessons: 'All lessons', classes: 'All classes', selected: 'Chosen items' };
   p: number = 1;
 
-  displayedColumns: string[] = [ 'id','name','type','usage_count','usage_left','date','status','action'];
+  displayedColumns: string[] = ['code', 'discount', 'scope', 'student', 'dates', 'used', 'status', 'action'];
   dataSource:any;
   pagination_item_counts = environment.pagination_item_counts;
-	pagination_data = environment.pagination_data;
+	pagination_data = { ...environment.pagination_data };
 
   searchArray:any =[];
 
@@ -37,7 +36,6 @@ export class CouponManagementComponent implements OnInit {
   }
 
   delete(id:any,name:string){
-    console.log("delete")
     const modalRef = this.modalService.open(DeleteModelComponent, { size: 'lg' });
     modalRef.componentInstance.id = id;
     modalRef.componentInstance.type = 'Coupon';
@@ -50,20 +48,15 @@ export class CouponManagementComponent implements OnInit {
     );
   }
 
-  search(key:string,value: any) {
-    const found = this.searchArray.find(element => Object.keys(element)[0] == key);
-    if(found){
-      this.searchArray.find(element => Object.keys(element)[0] == key)[key] = value;
-    }else{
-      var obj = {};
-      obj[key]=value;
-      this.searchArray.push(obj);
-    }
-		this.getData(this.searchArray,this.pagination_data.limit,this.pagination_data.pageIndex*this.pagination_data.limit);
-	}
+  search(key: string, value: any) {
+    this.searchArray = [...this.searchArray.filter((item) => !(key in item)), { [key]: value }];
+    this.pagination_data.pageIndex = 0;
+    this.getData(this.searchArray, this.pagination_data.limit, 0);
+  }
 
   clearFilter(){
     this.searchArray =[];
+    this.pagination_data.pageIndex = 0;
     this.getData([],this.pagination_data.limit,0);
   }
 
@@ -74,23 +67,12 @@ export class CouponManagementComponent implements OnInit {
       this.dataSource = this.couponObj;
 
       this.cdr.markForCheck();
-      console.log(this.dataSource)
     },
     (error) => {
-      // this.toastr.warning("Something went wrong.", "Error!");
-      console.log(error); // The error is here
+      this.toastr.warning(error?.error?.message || 'Could not load the coupons.', 'Error!');
     })
   }
 
-
-  addNewCoupon(){
-    const modalRef = this.modalService.open(CouponModalComponent, { size: 'lg' });
-    // modalRef.componentInstance.id = id;
-    modalRef.result.then(() =>
-    this.getData([],this.pagination_data.limit,0),
-      () => { }
-    );
-  }
 
   pageEvent(event: any) {
 		this.pagination_data.limit = event.pageSize;

@@ -5,7 +5,7 @@
             </div>
         </div>
         <!-- <div class="modal-title"> -->
-                <h4 class="ml-5 mt-5 mb-5">Do you really want to delete {{id}} {{type}}?</h4>
+                <h4 class="ml-5 mt-5 mb-5">Do you really want to delete {{ type == 'Coupon' ? 'coupon ' + value : id + ' ' + type }}?</h4>
         <!-- </div> -->
         <div class="modal-footer">
             <button type="button" class="btn btn-light btn-elevate mr-2" (click)="close()">Cancel</button>

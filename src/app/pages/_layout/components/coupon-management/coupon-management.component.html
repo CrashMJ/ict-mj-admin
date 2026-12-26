@@ -4,7 +4,7 @@
             <h3 class="card-label">Coupon List</h3>
         </div>
         <div class="card-toolbar">
-            <a type="button" class="btn btn-primary" (click)="addNewCoupon()">New Coupon</a>
+            <a class="btn btn-primary" routerLink="/coupon/new">New Coupon</a>
         </div>
     </div>
     <div class="col-lg-12 ml-5"style="width: 100%">
@@ -14,8 +14,8 @@
                 </div>
                 <div class="col-lg-12 row">
                         <div class="col-lg-3">
-                                <label class="col-form-label">ID </label>
-                                <input class="form-control form-control-lg form-control-solid" name="id" #idSearch type="text" (keyup)="search('id',idSearch.value)" />
+                                <label class="col-form-label">Code </label>
+                                <input class="form-control form-control-lg form-control-solid" name="code" #codeSearch type="text" (keyup)="search('code',codeSearch.value)" />
                             </div>
                    
                
@@ -24,8 +24,8 @@
                         <select class="form-control form-control-lg form-control-solid" name="status" #statusSearch
                         type="text" (change)="search('status',statusSearch.value)">
                         <option value=""></option>
-                        <option value="ACTIVE">ACTIVE</option>
-                        <option value="DISABLED">DISABLED</option>
+                        <option value="active">Active</option>
+                        <option value="disabled">Off</option>
                     </select>
                         <!-- <input class="form-control form-control-lg form-control-solid" type="text" name="status" #statusSearch type="text" (keyup)="search('status',statusSearch.value)"/> -->
                     </div>
@@ -35,7 +35,7 @@
                      </div> -->
                      <div class="col-lg-1 ml-1">
                         <label class="col-form-label"></label>
-                        <a type="button" class="btn  form-control form-control-lg form-control-solid button-bottom" (click)="idSearch.value = '';statusSearch.value = '';clearFilter()">Clear</a>
+                        <a type="button" class="btn  form-control form-control-lg form-control-solid button-bottom" (click)="codeSearch.value = '';statusSearch.value = '';clearFilter()">Clear</a>
                      </div>
                 </div>
             </div>
@@ -45,51 +45,50 @@
         <div class="table-responsive angular-bootstrap-table">
             <mat-table #table2 [dataSource]="dataSource">
 				
-                <ng-container matColumnDef="id">
-                    <mat-header-cell *matHeaderCellDef>ID </mat-header-cell>
+                <ng-container matColumnDef="code">
+                    <mat-header-cell *matHeaderCellDef>Code</mat-header-cell>
                     <mat-cell *matCellDef="let row">
-                        {{ row.id }}
+                        <b>{{ row.code }}</b>
                     </mat-cell>
                 </ng-container>
-                <ng-container matColumnDef="name">
-                    <mat-header-cell *matHeaderCellDef>name </mat-header-cell>
+                <ng-container matColumnDef="discount">
+                    <mat-header-cell *matHeaderCellDef>Discount</mat-header-cell>
                     <mat-cell *matCellDef="let row">
-                        {{ row.student.name }}
+                        {{ row.discount_type == 'percent' ? row.discount_value + '%' : 'Rs. ' + row.discount_value }}
                     </mat-cell>
                 </ng-container>
-                <ng-container matColumnDef="type">
-                    <mat-header-cell *matHeaderCellDef>Type </mat-header-cell>
+                <ng-container matColumnDef="scope">
+                    <mat-header-cell *matHeaderCellDef>Applies to</mat-header-cell>
                     <mat-cell *matCellDef="let row">
-                        {{ row.type}}
+                        {{ scopes[row.scope] }}
                     </mat-cell>
                 </ng-container>
-                <ng-container matColumnDef="usage_count">
-                    <mat-header-cell *matHeaderCellDef>Usage Count </mat-header-cell>
+                <ng-container matColumnDef="student">
+                    <mat-header-cell *matHeaderCellDef>Student</mat-header-cell>
                     <mat-cell *matCellDef="let row">
-                        {{ row.usage_count }}
+                        {{ row.student_id ? row.student_fname + ' ' + row.student_lname : 'Everyone' }}
                     </mat-cell>
                 </ng-container>
-                <ng-container matColumnDef="usage_left">
-                    <mat-header-cell *matHeaderCellDef>Usage Left </mat-header-cell>
+                <ng-container matColumnDef="dates">
+                    <mat-header-cell *matHeaderCellDef>Dates</mat-header-cell>
                     <mat-cell *matCellDef="let row">
-                        {{ row.usage_left }}
+                        {{ row.starts_on || 'Now' }} to {{ row.ends_on || 'no end' }}
                     </mat-cell>
                 </ng-container>
-                <ng-container matColumnDef="date">
-                        <mat-header-cell *matHeaderCellDef>Date </mat-header-cell>
-                        <mat-cell *matCellDef="let row">
-                            {{ row.created_at | date:'medium' }}
-                        </mat-cell>
-                    </ng-container>
+                <ng-container matColumnDef="used">
+                    <mat-header-cell *matHeaderCellDef>Used</mat-header-cell>
+                    <mat-cell *matCellDef="let row">
+                        {{ row.used }} / {{ row.total_limit || 'no limit' }}
+                    </mat-cell>
+                </ng-container>
                 <ng-container matColumnDef="status">
-                    <mat-header-cell *matHeaderCellDef>Status </mat-header-cell>
+                    <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
                     <mat-cell *matCellDef="let row">
-                        <mat-chip-list aria-label="">
-                            <mat-chip color="accent" *ngIf="row.status == 'ACTIVE'" selected>ACTIVE</mat-chip>
-                            <mat-chip color="warn" *ngIf="row.status == 'DISABLED'" selected>DISABLED</mat-chip>
+                        <mat-chip-list aria-label="Status">
+                            <mat-chip color="accent" *ngIf="row.status == 'active'" selected>Active</mat-chip>
+                            <mat-chip color="warn" *ngIf="row.status == 'disabled'" selected>Off</mat-chip>
                         </mat-chip-list>
                     </mat-cell>
-                   
                 </ng-container>
                 <ng-container matColumnDef="action">
                     <mat-header-cell *matHeaderCellDef>Action </mat-header-cell>
@@ -124,6 +123,7 @@
             </mat-table>
             <mat-paginator
             [length]="pagination_data.total"
+            [pageIndex]="pagination_data.pageIndex"
             [pageSizeOptions]="pagination_item_counts"
             (page)="pageEvent($event)"
             showFirstLastButtons

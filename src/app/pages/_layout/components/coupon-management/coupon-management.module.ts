@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { CouponManagementRoutingModule } from './coupon-management-routing.module';
-import { CouponModalComponent } from './coupon-modal/coupon-modal.component';
 import { EditCouponComponent } from './edit-coupon/edit-coupon.component';
 import { InlineSVGModule } from 'ng-inline-svg';
 import { NgxPaginationModule } from 'ngx-pagination';
@@ -54,7 +53,7 @@ import {MatTreeModule} from '@angular/material/tree';
 import {OverlayModule} from '@angular/cdk/overlay';
 
 @NgModule({
-  declarations: [ CouponModalComponent, EditCouponComponent],
+  declarations: [ EditCouponComponent],
   imports: [
     CommonModule,
     FormsModule,

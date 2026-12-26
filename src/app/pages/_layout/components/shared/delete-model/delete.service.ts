@@ -118,6 +118,19 @@ export class DeleteService {
     );
   }
 
+  public deleteCoupon(id: any) {
+    let headers = new HttpHeaders({
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + localStorage.getItem("token"),
+    });
+
+    let options = { headers: headers };
+    return this.http.delete<any>(
+      this.URL + "/api/couponcodes/delete/" + id,
+      options
+    );
+  }
+
   public deleteBanner(id: any) {
     let headers = new HttpHeaders({
       "Content-Type": "application/json",

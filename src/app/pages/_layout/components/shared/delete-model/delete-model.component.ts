@@ -207,6 +207,18 @@ export class DeleteModelComponent implements OnInit {
           } else this.toastr.warning("Something Went Wrong", "Error!");
         }
       );
+    } else if (this.type == "Coupon") {
+      this.deleteService.deleteCoupon(this.id).subscribe(
+        () => {
+          this.modal.close();
+          this.toastr.success("Coupon deleted successfully");
+        },
+        (err) => {
+          if (err.error && err.error.message) {
+            this.toastr.error(err.error.message, "Error");
+          } else this.toastr.warning("Something Went Wrong", "Error!");
+        }
+      );
     } else if (this.type == "Medal") {
       this.deleteService.deleteMedal(this.id).subscribe((data) => {
         this.modal.close();

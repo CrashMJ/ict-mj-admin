@@ -15,6 +15,11 @@ const routes: Routes = [
 
   },
   {
+    path: 'new',
+    component: EditCouponComponent,
+
+  },
+  {
     path: 'edit/:id',
     component: EditCouponComponent,
 

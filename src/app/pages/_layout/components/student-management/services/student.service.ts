@@ -51,6 +51,7 @@ export class StudentService {
       account_type: "",
       registered_date: "",
       status: filter && filter.status ? filter.status : "",
+      al_year: filter && filter.al_year ? filter.al_year : "",
       sort_field: "id",
       sort: "DESC",
       limit: limit,

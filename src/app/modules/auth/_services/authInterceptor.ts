@@ -7,6 +7,10 @@ import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
 
 
+// Addresses, code and database details are for developers. Never show them to people.
+const TECHNICAL = /\bCannot (GET|POST|PUT|PATCH|DELETE)\b|\/api\/|https?:\/\/|<\/?[a-z!]|\bER_|\bE(CONN|TIMEDOUT|NOTFOUND)|\bSQL\b|\w*Error:|status code|\bundefined\b|\bJSON\b|internal server error/i;
+const FALLBACK = 'Something went wrong. Please try again.';
+
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
@@ -23,6 +27,13 @@ export class AuthInterceptor implements HttpInterceptor {
                     localStorage.removeItem('token');
                     this.router.navigate(['/auth/login']);
                     this.toastr.warning('Authentication Failed!', 'Warning!')
+                }
+                const body = error.error;
+                if (body && TECHNICAL.test(String(body.message))) {
+                    body.message = FALLBACK;
+                }
+                if (TECHNICAL.test(error.message)) {
+                    (error as { message: string }).message = FALLBACK;
                 }
                 return throwError(error);
             })

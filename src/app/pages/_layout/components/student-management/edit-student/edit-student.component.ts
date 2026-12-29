@@ -29,7 +29,6 @@ export class EditStudentComponent implements OnInit {
   formGroup: FormGroup;
   formGroup2: FormGroup;
   formGroup3: FormGroup;
-  formGroupNic: FormGroup;
   user: UserModel;
   studentResponse: any;
   id: any;
@@ -37,8 +36,14 @@ export class EditStudentComponent implements OnInit {
   districts = districts;
   STORAGE_BUCKET = environment.STORAGE_BUCKET;
   fileToUpload: File = null;
-  nicFrontPreview: string | null = null;
-  nicBackPreview: string | null = null;
+  nicSides = [
+    { key: "nic_front", label: "NIC Front" },
+    { key: "nic_back", label: "NIC Back" },
+  ];
+  nicSaved: { [side: string]: string } = {}; // photos stored for the student
+  nicFiles: { [side: string]: File } = {}; // chosen, not uploaded yet
+  nicPreviews: { [side: string]: string } = {};
+  nicUploading = false;
   zoomImage: string | null = null;
   isZoomModalOpen: boolean = false;
 
@@ -143,15 +148,11 @@ export class EditStudentComponent implements OnInit {
       image: ["", Validators.required],
     });
 
-    this.formGroupNic = this.fb.group({
-      nic_front: ["", Validators.required],
-      nic_back: ["", Validators.required],
-    });
-
     this.studentService.getStudentById(this.id).subscribe(
       (data: any) => {
         console.log('data.data.user',typeof(data.data.user.is_phone_verified))
         this.studentResponse = data.data.user;
+        this.setSavedNicPhotos(data.data.user);
         console.log('studentdata',  this.studentResponse)
         const verifyValue = this.studentResponse.is_phone_verified === true ? 'true' : 'false';
         setTimeout(() => {
@@ -172,19 +173,8 @@ export class EditStudentComponent implements OnInit {
       is_phone_verified: verifyValue
     });
     
-    this.nicFrontPreview =
-    this.STORAGE_BUCKET + this.studentResponse.nic_front;
-
-  this.nicBackPreview =
-    this.STORAGE_BUCKET + this.studentResponse.nic_back;
-
     this.formGroup3.patchValue({
       image: this.studentResponse.image
-    });
-
-    this.formGroupNic.patchValue({
-      nic_front: this.STORAGE_BUCKET + this.studentResponse.nic_front,
-      nic_back: this.STORAGE_BUCKET + this.studentResponse.nic_back,
     });
   });
       },
@@ -390,6 +380,83 @@ export class EditStudentComponent implements OnInit {
 
   deletePic() {
     this.user.pic = "";
+  }
+
+  setSavedNicPhotos(student: any) {
+    this.nicSaved = {};
+    this.nicSides.forEach(({ key }) => {
+      if (student[key]) {
+        this.nicSaved[key] = this.STORAGE_BUCKET + student[key];
+      }
+    });
+  }
+
+  get hasNewNicPhoto(): boolean {
+    return Object.keys(this.nicFiles).length > 0;
+  }
+
+  chooseNicPhoto(side: string, input: HTMLInputElement) {
+    const file = input.files[0];
+    input.value = ""; // lets the same file be chosen again after Cancel
+    if (!file) {
+      return;
+    }
+    if (!/^image\/(jpg|jpeg|png)$/.test(file.type)) {
+      this.toastr.warning("Please choose a JPG or PNG photo.", "Warning");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      this.toastr.warning("Please choose a photo smaller than 10MB.", "Warning");
+      return;
+    }
+
+    this.nicFiles[side] = file;
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Skip if it was cancelled or replaced while loading.
+      if (this.nicFiles[side] === file) {
+        this.nicPreviews[side] = reader.result as string;
+        this.cdr.markForCheck();
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearNicPhotos() {
+    this.nicFiles = {};
+    this.nicPreviews = {};
+  }
+
+  updateNicPhotos() {
+    if (!this.hasNewNicPhoto || this.nicUploading) {
+      return;
+    }
+    const formData = new FormData();
+    Object.keys(this.nicFiles).forEach((side) =>
+      formData.append(side, this.nicFiles[side])
+    );
+
+    this.nicUploading = true;
+    this.studentService.updateStudentNicPhotos(formData, this.id).subscribe(
+      (data: any) => {
+        this.nicUploading = false;
+        this.setSavedNicPhotos(data.data.user);
+        this.clearNicPhotos();
+        this.toastr.success("NIC photos updated.", "Success");
+        this.cdr.markForCheck();
+      },
+      (err) => {
+        this.nicUploading = false;
+        // An expired login is already reported by AuthInterceptor.
+        if (err.status !== 401) {
+          this.toastr.error(
+            "The NIC photos could not be updated. Please try again.",
+            "Error"
+          );
+        }
+        this.cdr.markForCheck();
+      }
+    );
   }
 
   openZoom(imgUrl: string) {

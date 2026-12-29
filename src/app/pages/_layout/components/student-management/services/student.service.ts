@@ -88,6 +88,17 @@ export class StudentService {
       );
   }
 
+  updateStudentNicPhotos(photos: FormData, id: any) {
+    const headers = new HttpHeaders({
+      Authorization: "Bearer " + localStorage.getItem("token"),
+    });
+    return this.http.put<any>(
+      this.URL + "/api/user/admin/nic/image/upload/" + id,
+      photos,
+      { headers }
+    );
+  }
+
   updateStudentPassword(studentObj: any, id: any) {
     let headers = new HttpHeaders({
       Authorization: "Bearer " + localStorage.getItem("token"),
